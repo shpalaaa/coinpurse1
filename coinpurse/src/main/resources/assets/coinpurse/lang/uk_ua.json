@@ -1,0 +1,8 @@
+{
+	"item.coinpurse.coin": "Монета",
+	"itemGroup.coinpurse.main": "Монети",
+	"gui.coinpurse.wallet": "Гаманець",
+	"gui.coinpurse.amount": "Монет: %s",
+	"gui.coinpurse.hint1": "Клік: покласти або дістати монети",
+	"gui.coinpurse.hint2": "Shift+клік: дістати стак"
+}

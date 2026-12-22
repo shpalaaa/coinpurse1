@@ -1,0 +1,8 @@
+{
+	"item.coinpurse.coin": "Coin",
+	"itemGroup.coinpurse.main": "Coins",
+	"gui.coinpurse.wallet": "Coin Purse",
+	"gui.coinpurse.amount": "Coins: %s",
+	"gui.coinpurse.hint1": "Click: put in / take out coins",
+	"gui.coinpurse.hint2": "Shift+click: take out a stack"
+}

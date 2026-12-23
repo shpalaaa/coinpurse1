@@ -9,15 +9,15 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
 /**
- * Кошелёк игрока: одно число (сколько монет лежит в слоте).
- * Хранится в данных игрока на сервере, сохраняется между сессиями и после смерти.
+ * The player's wallet: a single number (how many coins are in the slot).
+ * Stored in the player's server-side data; persists between sessions and after death.
  *
- * Для других модов (магазины, банк и т.п.): get / add / remove.
+ * For other mods (shops, bank, etc.): get / add / remove.
  */
 public final class CoinWallet {
-	/** Размер стака монет при доставании в инвентарь. */
+	/** Stack size when taking coins out into the inventory. */
 	public static final int STACK = 64;
-	/** Максимум монет в кошельке. */
+	/** Maximum number of coins in the wallet. */
 	public static final int MAX = 1_000_000_000;
 
 	public static final AttachmentType<Integer> COINS = AttachmentRegistry.<Integer>builder()
@@ -25,7 +25,7 @@ public final class CoinWallet {
 		.copyOnDeath()
 		.buildAndRegister(Identifier.of(CoinPurse.MOD_ID, "coins"));
 
-	/** Копия числа на стороне клиента (приходит с сервера пакетом). */
+	/** Client-side copy of the number (sent from the server in a packet). */
 	private static volatile int clientCoins = 0;
 
 	private CoinWallet() {
@@ -34,7 +34,7 @@ public final class CoinWallet {
 	public static void init() {
 	}
 
-	/** Сколько монет у игрока. На клиенте возвращает последнее значение, присланное сервером. */
+	/** How many coins the player has. On the client, returns the last value sent by the server. */
 	public static int get(PlayerEntity player) {
 		if (player.getWorld().isClient) {
 			return clientCoins;
@@ -56,7 +56,7 @@ public final class CoinWallet {
 		sync(player);
 	}
 
-	/** Добавляет монеты, возвращает сколько реально добавлено (если упёрлись в максимум). */
+	/** Adds coins and returns how many were actually added (capped by the maximum). */
 	public static int add(ServerPlayerEntity player, int amount) {
 		if (amount <= 0) {
 			return 0;
@@ -69,7 +69,7 @@ public final class CoinWallet {
 		return Math.max(added, 0);
 	}
 
-	/** Списывает монеты. Возвращает true, если хватило и списано. */
+	/** Removes coins. Returns true if the player had enough and they were removed. */
 	public static boolean remove(ServerPlayerEntity player, int amount) {
 		if (amount < 0) {
 			return false;

@@ -10,7 +10,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 public final class ModItems {
-	/** Монета: coinpurse:coin */
+	/** The coin item: coinpurse:coin */
 	public static final Item COIN = Registry.register(
 		Registries.ITEM,
 		Identifier.of(CoinPurse.MOD_ID, "coin"),
@@ -30,7 +30,7 @@ public final class ModItems {
 	private ModItems() {
 	}
 
-	/** Вызов нужен, чтобы класс загрузился и предметы зарегистрировались. */
+	/** Calling this loads the class so the items get registered. */
 	public static void register() {
 	}
 }

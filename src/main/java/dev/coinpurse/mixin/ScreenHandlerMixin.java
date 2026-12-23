@@ -17,11 +17,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Обработка кликов по кошельку (всё решает сервер, клиент просто ждёт обновления):
- *  - клик по слоту с монетами на курсоре: ЛКМ кладёт все, ПКМ кладёт одну;
- *  - клик по слоту пустой рукой: ЛКМ достаёт стак (до 64), ПКМ достаёт половину стака;
- *  - Shift+клик по слоту: достаёт стак сразу в инвентарь;
- *  - Shift+клик по монетам в инвентаре: кладёт их в кошелёк.
+ * Handles clicks on the wallet (the server decides everything, the client just waits for updates):
+ *  - left click with coins on the cursor: puts them all in;
+ *  - left click with an empty cursor: takes out a stack (up to 64);
+ *  - right click: takes out exactly one coin (repeat to keep adding to the cursor stack);
+ *  - Shift+click on the slot: moves a stack straight into the inventory;
+ *  - Shift+click on coins in the inventory: moves them into the wallet.
  */
 @Mixin(ScreenHandler.class)
 public abstract class ScreenHandlerMixin {
@@ -41,7 +42,7 @@ public abstract class ScreenHandlerMixin {
 		Slot slot = self.slots.get(slotIndex);
 
 		if (slot instanceof CoinSlot) {
-			// Любое действие со слотом-кошельком обрабатываем сами, ванильную логику отменяем.
+			// Every action on the wallet slot is handled here; vanilla logic is cancelled.
 			ci.cancel();
 			if (!(player instanceof ServerPlayerEntity serverPlayer)) {
 				return;
@@ -50,17 +51,31 @@ public abstract class ScreenHandlerMixin {
 
 			if (actionType == SlotActionType.PICKUP) {
 				ItemStack cursor = self.getCursorStack();
-				if (cursor.isEmpty()) {
+				if (button == 1) {
+					// Right click: take exactly one coin; repeated clicks keep adding to the cursor stack.
 					if (pool <= 0) {
 						return;
 					}
-					int stackSize = Math.min(pool, CoinWallet.STACK);
-					int take = button == 0 ? stackSize : (stackSize + 1) / 2;
+					if (cursor.isEmpty()) {
+						self.setCursorStack(new ItemStack(ModItems.COIN, 1));
+					} else if (CoinSlot.isPlainCoin(cursor) && cursor.getCount() < cursor.getMaxCount()) {
+						cursor.increment(1);
+						self.setCursorStack(cursor);
+					} else {
+						return;
+					}
+					CoinWallet.set(serverPlayer, pool - 1);
+				} else if (cursor.isEmpty()) {
+					// Left click with an empty cursor: take a full stack (up to 64).
+					if (pool <= 0) {
+						return;
+					}
+					int take = Math.min(pool, CoinWallet.STACK);
 					CoinWallet.set(serverPlayer, pool - take);
 					self.setCursorStack(new ItemStack(ModItems.COIN, take));
 				} else if (CoinSlot.isPlainCoin(cursor)) {
-					int give = button == 0 ? cursor.getCount() : 1;
-					give = Math.min(give, CoinWallet.MAX - pool);
+					// Left click with coins on the cursor: put them all in.
+					int give = Math.min(cursor.getCount(), CoinWallet.MAX - pool);
 					if (give <= 0) {
 						return;
 					}
@@ -83,7 +98,7 @@ public abstract class ScreenHandlerMixin {
 			return;
 		}
 
-		// Shift+клик по монетам в основном инвентаре или хотбаре: кладём в кошелёк.
+		// Shift+click on coins in the main inventory or hotbar: move them into the wallet.
 		if (actionType == SlotActionType.QUICK_MOVE
 			&& slotIndex >= 9 && slotIndex < 45
 			&& !player.isCreative()

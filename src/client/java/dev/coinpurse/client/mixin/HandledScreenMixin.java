@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Рисует рамку и монету в слоте-кошельке и подсказку с количеством монет. */
+/** Draws the frame and coin in the wallet slot, and the tooltip with the coin count. */
 @Mixin(HandledScreen.class)
 public abstract class HandledScreenMixin {
 	@Shadow
@@ -31,7 +31,7 @@ public abstract class HandledScreenMixin {
 		}
 		int x = slot.x;
 		int y = slot.y;
-		// Рамка слота в стиле ванильных: тёмный верх/лево, светлый низ/право, серая середина.
+		// Vanilla-style slot frame: dark top/left, light bottom/right, gray middle.
 		context.fill(x - 1, y - 1, x + 17, y + 17, 0xFF373737);
 		context.fill(x, y, x + 17, y + 17, 0xFFFFFFFF);
 		context.fill(x, y, x + 16, y + 16, 0xFF8B8B8B);
@@ -48,9 +48,7 @@ public abstract class HandledScreenMixin {
 		String amount = NumberFormat.getIntegerInstance().format(CoinWallet.getClient());
 		List<Text> lines = List.of(
 			Text.translatable("gui.coinpurse.wallet").formatted(Formatting.GOLD),
-			Text.translatable("gui.coinpurse.amount", amount).formatted(Formatting.GRAY),
-			Text.translatable("gui.coinpurse.hint1").formatted(Formatting.DARK_GRAY),
-			Text.translatable("gui.coinpurse.hint2").formatted(Formatting.DARK_GRAY)
+			Text.translatable("gui.coinpurse.amount", amount).formatted(Formatting.GRAY)
 		);
 		context.drawTooltip(MinecraftClient.getInstance().textRenderer, lines, x, y);
 		ci.cancel();

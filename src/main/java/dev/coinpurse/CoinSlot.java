@@ -6,12 +6,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
 
 /**
- * Слот-кошелёк. Для ванильной логики он всегда пустой и в него ничего нельзя положить/взять:
- * все клики по нему обрабатывает ScreenHandlerMixin, а реальное число монет лежит в CoinWallet.
- * Так ванильные действия (перетаскивание, горячие клавиши, двойной клик) не могут сломать счёт.
+ * Wallet slot. To vanilla logic it is always empty and nothing can be inserted or taken:
+ * all clicks on it are handled by ScreenHandlerMixin, and the real coin count lives in CoinWallet.
+ * This way vanilla actions (dragging, hotkeys, double click) cannot corrupt the count.
  */
 public class CoinSlot extends Slot {
-	/** Позиция слота в окне инвентаря (над слотом левой руки). */
+	/** Slot position in the inventory screen (above the off-hand slot). */
 	public static final int X = 77;
 	public static final int Y = 44;
 
@@ -29,7 +29,7 @@ public class CoinSlot extends Slot {
 		return false;
 	}
 
-	/** Обычная монета без переименований и прочих изменений. */
+	/** A plain coin with no renaming or other component changes. */
 	public static boolean isPlainCoin(ItemStack stack) {
 		return stack.isOf(ModItems.COIN) && stack.getComponentChanges().isEmpty();
 	}

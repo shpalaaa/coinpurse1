@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Добавляет слот-кошелёк в конец списка слотов окна инвентаря (после всех ванильных). */
+/** Adds the wallet slot to the end of the inventory screen's slot list (after all vanilla slots). */
 @Mixin(PlayerScreenHandler.class)
 public abstract class PlayerScreenHandlerMixin extends ScreenHandler {
 	protected PlayerScreenHandlerMixin(ScreenHandlerType<?> type, int syncId) {

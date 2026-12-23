@@ -3,7 +3,7 @@
 	"id": "coinpurse",
 	"version": "${version}",
 	"name": "Coin Purse",
-	"description": "Монета и отдельный слот-кошелёк в инвентаре: принимает только монеты, хранит больше 64, показывает количество при наведении.",
+	"description": "A coin item and a dedicated wallet slot in the inventory: accepts only coins, stores more than 64, shows the amount on hover.",
 	"authors": [
 		"Server team"
 	],

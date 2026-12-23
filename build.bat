@@ -1,22 +1,22 @@
 @echo off
 chcp 65001 >nul
-echo === Сборка мода Coin Purse ===
+echo === Coin Purse: building the mod ===
 where java >nul 2>nul
 if errorlevel 1 (
-  echo Java не найдена. Установи JDK 21 или новее: https://adoptium.net/
-  echo После установки закрой это окно и запусти build.bat ещё раз.
+  echo Java was not found. Install JDK 21 or newer: https://adoptium.net/
+  echo After installing, close this window and run build.bat again.
   pause
   exit /b 1
 )
 call gradlew.bat build
 if errorlevel 1 (
   echo.
-  echo Сборка не удалась. Скопируй текст ошибки выше и отправь Claude.
+  echo Build failed. Copy the error text above and send it to Claude.
   pause
   exit /b 1
 )
 echo.
-echo Готово! Мод лежит в папке build\libs\ - файл coinpurse-1.0.0.jar
-echo (файл с -sources в названии не нужен).
+echo Done! The mod is in build\libs\ - file coinpurse-1.0.0.jar
+echo (the file with -sources in its name is not needed).
 start "" build\libs
 pause

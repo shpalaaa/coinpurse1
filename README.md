@@ -1,26 +1,40 @@
 # Coin Purse (Fabric 1.21.1)
 
-Монета `coinpurse:coin` и слот-кошелёк в инвентаре игрока.
+The coin item `coinpurse:coin` and a wallet slot in the player inventory.
 
-## Как работает
-- Слот находится в окне инвентаря (E), над слотом левой руки.
-- Принимает ТОЛЬКО монеты. Хранит любое количество (до 1 000 000 000), не только 64.
-- Наведи курсор на слот: показывает «Монет: N».
-- ЛКМ с монетами в руке: положить все. ПКМ: положить одну.
-- ЛКМ пустой рукой: достать стак (до 64). ПКМ: достать половину стака.
-- Shift+клик по слоту: достать стак сразу в инвентарь.
-- Shift+клик по монетам в инвентаре: положить их в кошелёк.
-- Количество сохраняется между сессиями и после смерти.
-- Получить монеты для проверки: `/give @s coinpurse:coin 64` (или вкладка «Монеты» в креативе).
+## How it works
+- The slot is in the inventory screen (E), above the off-hand slot.
+- Accepts ONLY coins. Stores any amount (up to 1,000,000,000), not just 64.
+- Hover over the slot to see "Coins: N".
+- Left click with coins on the cursor: put in all.
+- Left click with an empty cursor: take out a stack (up to 64).
+- Right click: take out exactly one coin (click again to add one more to the cursor stack).
+- Shift+click on the slot: take out a stack straight into the inventory.
+- Shift+click on coins in the inventory: move them into the wallet.
+- The amount is saved between sessions and kept after death.
+- To test: `/give @s coinpurse:coin 64` (or use the "Coins" creative tab).
 
-## Как получить .jar
-**Способ 1 (Windows):** поставь JDK 21 или новее (https://adoptium.net/), запусти `build.bat`.
-Готовый файл: `build/libs/coinpurse-1.0.0.jar` (файл с `-sources` не нужен).
+## Trade points
+- `/tradepoint <name>` places a trader (looks like a wandering trader, no AI, invulnerable) where you stand,
+  or 2 blocks ahead if that spot is blocked. The name is required (up to 32 characters).
+- Limits: at most 10 trade points per player, and 10 minutes between creating two of them
+  (see `TradeConfig.java` to change the numbers).
+- Right click your own trader: seller menu. Drag goods from the hotbar into the cells on the left
+  (7 cells), click a row, type the price per item (0 is allowed) and press "OK". Goods without a price are not for sale.
+  Coins earned stay in the trader; the "Collect" button moves them to your wallet.
+  The "Remove" button returns the goods and coins to you and removes the trader.
+- Right click someone else's trader (even if you are a seller yourself): buyer menu. Pick a good on the left and press
+  buy 1 / 16 / 32 / 64. Coins are taken from the wallet slot, the goods go to the inventory.
+- Everything in the menus is in Ukrainian.
 
-**Способ 2 (без установки Java):** загрузи всю папку проекта в новый репозиторий на GitHub.
-Вкладка Actions -> последний запуск `build` -> Artifacts -> `coinpurse-jar`.
+## How to get the .jar
+**Option 1 (Windows):** install JDK 21 or newer (https://adoptium.net/) and run `build.bat`.
+The result is `build/libs/coinpurse-1.0.0.jar` (the `-sources` file is not needed).
 
-Нужен Fabric Loader 0.16+ и Fabric API для 1.21.1. Мод нужен и на сервере, и у игроков.
+**Option 2 (no Java needed):** upload the project contents to a new GitHub repository.
+Actions tab -> latest `build` run -> Artifacts -> `coinpurse-jar`.
 
-## Для других модов (магазины, банк)
+Requires Fabric Loader 0.16+ and Fabric API for 1.21.1. The mod is needed on the server and on every client.
+
+## For other mods (shops, bank)
 `dev.coinpurse.CoinWallet`: `get(player)`, `add(player, n)`, `remove(player, n)`.

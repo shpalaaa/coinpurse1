@@ -14,8 +14,17 @@ import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
-/** Owner menu: goods cells (drag items in from the hotbar), price field, earnings and removal of the point. */
+/**
+ * Owner menu. Left: the goods column (drag items in from the hotbar below). Right: separate boxes with the
+ * picture, the price field, the collected earnings and the remove button.
+ */
 public class SellerScreen extends TradePointScreenBase<SellerHandler> {
+	private static final int PRICE_FIELD_X = 180;
+	private static final int PRICE_FIELD_Y = 120;
+	private static final int EARNINGS_X = 196;
+	private static final int EARNINGS_Y = 152;
+	private static final int EARNINGS_W = 144;
+
 	private TextFieldWidget priceField;
 	private ButtonWidget okButton;
 	private ButtonWidget collectButton;
@@ -31,7 +40,10 @@ public class SellerScreen extends TradePointScreenBase<SellerHandler> {
 	protected void init() {
 		super.init();
 
-		this.priceField = new TextFieldWidget(this.textRenderer, this.x + 150, this.y + 128, 96, 18, Text.empty());
+		// Whole numbers only: the field accepts digits and nothing else (no minus sign, no decimal point).
+		this.priceField = new TextFieldWidget(
+			this.textRenderer, this.x + PRICE_FIELD_X, this.y + PRICE_FIELD_Y, 108, 20, Text.empty()
+		);
 		this.priceField.setMaxLength(9);
 		this.priceField.setTextPredicate(text -> text.matches("\\d*"));
 		this.priceField.setPlaceholder(Text.translatable("gui.coinpurse.tp.price_placeholder"));
@@ -39,18 +51,18 @@ public class SellerScreen extends TradePointScreenBase<SellerHandler> {
 
 		this.okButton = this.addDrawableChild(
 			ButtonWidget.builder(Text.translatable("gui.coinpurse.tp.ok"), button -> applyPrice())
-				.dimensions(this.x + 250, this.y + 128, 42, 18)
+				.dimensions(this.x + PRICE_FIELD_X + 112, this.y + PRICE_FIELD_Y, 44, 20)
 				.build()
 		);
 		this.collectButton = this.addDrawableChild(
 			ButtonWidget.builder(Text.translatable("gui.coinpurse.tp.collect"), button ->
 					ClientPlayNetworking.send(new TradeActionPayload(TradeConfig.ACTION_COLLECT, 0, 0)))
-				.dimensions(this.x + 156, this.y + 170, 130, 20)
+				.dimensions(this.x + EARNINGS_X + 6, this.y + EARNINGS_Y + 18, EARNINGS_W - 12, 20)
 				.build()
 		);
 		this.removeButton = this.addDrawableChild(
 			ButtonWidget.builder(Text.translatable("gui.coinpurse.tp.remove"), button -> onRemovePressed())
-				.dimensions(this.x + 8, this.y + 206, 88, 18)
+				.dimensions(this.x + EARNINGS_X, this.y + 204, EARNINGS_W, 18)
 				.build()
 		);
 
@@ -81,7 +93,7 @@ public class SellerScreen extends TradePointScreenBase<SellerHandler> {
 			int price = Integer.parseInt(text);
 			ClientPlayNetworking.send(new TradeActionPayload(TradeConfig.ACTION_SET_PRICE, this.selected, price));
 		} catch (NumberFormatException ignored) {
-			// Not a number: nothing to send.
+			// Not a whole number: nothing to send.
 		}
 	}
 
@@ -156,6 +168,7 @@ public class SellerScreen extends TradePointScreenBase<SellerHandler> {
 
 	@Override
 	protected void drawContent(DrawContext context, int mouseX, int mouseY) {
+		// Goods cells.
 		for (int row = 0; row < TradeConfig.GOODS; row++) {
 			ItemStack stack = this.handler.getStock().getStack(row);
 			drawRowBackground(context, row, row == this.selected, mouseX, mouseY);
@@ -164,39 +177,47 @@ public class SellerScreen extends TradePointScreenBase<SellerHandler> {
 				drawRowText(context, row, stack, this.handler.getPrice(row));
 			}
 		}
-		// Frames for the hotbar slots.
+
+		// Short hint under the list.
+		int hintX = this.x + 2;
+		int hintY = this.y + TradeLayout.LIST_PANEL_Y + TradeLayout.LIST_PANEL_H + 4;
+		context.drawText(this.textRenderer, Text.translatable("gui.coinpurse.tp.seller_hint1"), hintX, hintY, TradeUi.DIM, false);
+		context.drawText(this.textRenderer, Text.translatable("gui.coinpurse.tp.seller_hint2"), hintX, hintY + 11, TradeUi.DIM, false);
+		context.drawText(this.textRenderer, Text.translatable("gui.coinpurse.tp.seller_hint3"), hintX, hintY + 22, TradeUi.DIM, false);
+
+		// Hotbar in its own small box at the bottom.
+		TradeUi.box(context, this.x + TradeLayout.HOTBAR_X - 5, this.y + TradeLayout.HOTBAR_Y - 5, 9 * 18 + 8, 26);
 		for (Slot slot : this.handler.slots) {
 			if (slot.id >= TradeConfig.GOODS) {
 				TradeUi.slotFrame(context, this.x + slot.x, this.y + slot.y);
 			}
 		}
 
-		// Short hint under the list.
-		int hintX = this.x + TradeLayout.LIST_X + 2;
-		context.drawText(this.textRenderer, Text.translatable("gui.coinpurse.tp.seller_hint1"), hintX, this.y + 170, TradeUi.DIM, false);
-		context.drawText(this.textRenderer, Text.translatable("gui.coinpurse.tp.seller_hint2"), hintX, this.y + 181, TradeUi.DIM, false);
-		context.drawText(this.textRenderer, Text.translatable("gui.coinpurse.tp.seller_hint3"), hintX, this.y + 192, TradeUi.DIM, false);
-
-		// Picture and price of the selected good.
-		int centerX = this.x + 212;
+		// Right side: picture and price.
+		int centerX = this.x + TradeLayout.RIGHT_CENTER;
 		ItemStack selectedStack = selectedStack();
 		drawBigItem(context, selectedStack);
 		if (selectedStack.isEmpty()) {
 			drawCentered(context, Text.translatable("gui.coinpurse.tp.nothing_selected"), centerX, this.y + 104, TradeUi.DIM);
 		} else {
-			drawCentered(context, selectedStack.getName(), centerX, this.y + 104, TradeUi.TEXT);
+			drawCentered(context, selectedStack.getName(), centerX, this.y + 94, TradeUi.TEXT);
 			context.drawText(
-				this.textRenderer, Text.translatable("gui.coinpurse.tp.set_price_label"), this.x + 150, this.y + 116, TradeUi.DIM, false
+				this.textRenderer,
+				Text.translatable("gui.coinpurse.tp.set_price_label"),
+				this.x + PRICE_FIELD_X,
+				this.y + PRICE_FIELD_Y - 12,
+				TradeUi.DIM,
+				false
 			);
 		}
 
-		// Earnings window (bottom right).
-		TradeUi.panel(context, this.x + 150, this.y + 152, 142, 46);
+		// Earnings: a small box at the bottom right.
+		TradeUi.box(context, this.x + EARNINGS_X, this.y + EARNINGS_Y, EARNINGS_W, 44);
 		context.drawText(
 			this.textRenderer,
 			Text.translatable("gui.coinpurse.tp.earned", number(this.handler.getEarnings())),
-			this.x + 156,
-			this.y + 157,
+			this.x + EARNINGS_X + 8,
+			this.y + EARNINGS_Y + 6,
 			TradeUi.GOLD,
 			false
 		);

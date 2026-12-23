@@ -14,8 +14,18 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 
-/** Customer menu: goods list on the left, picture and price on the right, buy buttons (1 / 16 / 32 / 64). */
+/**
+ * Customer menu. Left: the goods column with the customer's coins at the bottom.
+ * Right: separate boxes with the picture, the price and the buy buttons (1 / 16 / 32 / 64).
+ */
 public class BuyerScreen extends TradePointScreenBase<BuyerHandler> {
+	private static final int BUTTON_W = 64;
+	private static final int BUTTON_H = 20;
+	private static final int BUTTON_GAP = 4;
+	private static final int BUTTONS_Y = 148;
+	private static final int PRICE_BOX_Y = 118;
+	private static final int PRICE_BOX_W = BUTTON_W * 2 + BUTTON_GAP;
+
 	private final ButtonWidget[] buyButtons = new ButtonWidget[TradeConfig.BUY_AMOUNTS.length];
 
 	public BuyerScreen(BuyerHandler handler, PlayerInventory inventory, Text title) {
@@ -23,15 +33,21 @@ public class BuyerScreen extends TradePointScreenBase<BuyerHandler> {
 	}
 
 	@Override
+	protected int listPanelHeight() {
+		return TradeLayout.LIST_PANEL_H + TradeLayout.COINS_SECTION_H;
+	}
+
+	@Override
 	protected void init() {
 		super.init();
+		int left = this.x + TradeLayout.RIGHT_CENTER - PRICE_BOX_W / 2;
 		for (int i = 0; i < TradeConfig.BUY_AMOUNTS.length; i++) {
 			int amount = TradeConfig.BUY_AMOUNTS[i];
-			int buttonX = this.x + 146 + (i % 2) * 68;
-			int buttonY = this.y + 156 + (i / 2) * 24;
+			int buttonX = left + (i % 2) * (BUTTON_W + BUTTON_GAP);
+			int buttonY = this.y + BUTTONS_Y + (i / 2) * (BUTTON_H + BUTTON_GAP);
 			this.buyButtons[i] = this.addDrawableChild(
 				ButtonWidget.builder(Text.translatable("gui.coinpurse.tp.buy", amount), button -> buy(amount))
-					.dimensions(buttonX, buttonY, 64, 20)
+					.dimensions(buttonX, buttonY, BUTTON_W, BUTTON_H)
 					.build()
 			);
 		}
@@ -86,6 +102,7 @@ public class BuyerScreen extends TradePointScreenBase<BuyerHandler> {
 
 	@Override
 	protected void drawContent(DrawContext context, int mouseX, int mouseY) {
+		// Goods list.
 		List<Integer> cells = forSale();
 		for (int row = 0; row < cells.size(); row++) {
 			int cell = cells.get(row);
@@ -100,40 +117,41 @@ public class BuyerScreen extends TradePointScreenBase<BuyerHandler> {
 				context,
 				Text.translatable("gui.coinpurse.tp.empty_shop"),
 				this.x + TradeLayout.LIST_X + TradeLayout.LIST_W / 2,
-				this.y + TradeLayout.LIST_Y + 60,
+				this.y + TradeLayout.ROWS_Y + 60,
 				TradeUi.DIM
 			);
 		}
 
-		// The customer's coins (bottom left).
-		TradeUi.panel(context, this.x + TradeLayout.LIST_X - 2, this.y + 168, TradeLayout.LIST_W + 4, 24);
+		// The customer's coins: a section at the bottom of the left column.
+		int sectionTop = this.y + TradeLayout.LIST_PANEL_Y + TradeLayout.LIST_PANEL_H;
+		TradeUi.divider(context, this.x + TradeLayout.LIST_X + 2, sectionTop, TradeLayout.LIST_W - 4);
 		context.drawText(
 			this.textRenderer,
 			Text.translatable("gui.coinpurse.tp.your_coins", number(CoinWallet.getClient())),
-			this.x + TradeLayout.LIST_X + 4,
-			this.y + 176,
+			this.x + TradeLayout.ROWS_X + 2,
+			sectionTop + 10,
 			TradeUi.GOLD,
 			false
 		);
 
-		// Picture, name, stock and price of the selected good (right side).
-		int centerX = this.x + 212;
+		// Right side: picture, name, stock, price.
+		int centerX = this.x + TradeLayout.RIGHT_CENTER;
 		ItemStack selectedStack = selectedStack();
 		drawBigItem(context, selectedStack);
 		if (selectedStack.isEmpty()) {
 			drawCentered(context, Text.translatable("gui.coinpurse.tp.nothing_selected"), centerX, this.y + 104, TradeUi.DIM);
 			return;
 		}
-		drawCentered(context, selectedStack.getName(), centerX, this.y + 104, TradeUi.TEXT);
+		drawCentered(context, selectedStack.getName(), centerX, this.y + 94, TradeUi.TEXT);
 		drawCentered(
-			context, Text.translatable("gui.coinpurse.tp.stock", selectedStack.getCount()), centerX, this.y + 115, TradeUi.DIM
+			context, Text.translatable("gui.coinpurse.tp.stock", selectedStack.getCount()), centerX, this.y + 105, TradeUi.DIM
 		);
 
 		int price = this.handler.getPrice(this.selected);
-		TradeUi.panel(context, this.x + 146, this.y + 128, 132, 22);
+		TradeUi.box(context, centerX - PRICE_BOX_W / 2, this.y + PRICE_BOX_Y, PRICE_BOX_W, 22);
 		Text priceText = price == 0
 			? Text.translatable("gui.coinpurse.tp.price_free")
 			: Text.translatable("gui.coinpurse.tp.price", number(price));
-		drawCentered(context, priceText, centerX, this.y + 135, TradeUi.GOLD);
+		drawCentered(context, priceText, centerX, this.y + PRICE_BOX_Y + 7, TradeUi.GOLD);
 	}
 }

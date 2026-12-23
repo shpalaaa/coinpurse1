@@ -6,9 +6,9 @@ The coin item `coinpurse:coin` and a wallet slot in the player inventory.
 - The slot is in the inventory screen (E), above the off-hand slot.
 - Accepts ONLY coins. Stores any amount (up to 1,000,000,000), not just 64.
 - Hover over the slot to see "Coins: N".
-- Left click with coins on the cursor: put in all.
-- Left click with an empty cursor: take out a stack (up to 64).
-- Right click: take out exactly one coin (click again to add one more to the cursor stack).
+- Left click: take out ONE coin (click again to add one more to the cursor stack).
+- Right click with an empty cursor: take out a stack (up to 64).
+- Right click with coins on the cursor: put them all into the wallet.
 - Shift+click on the slot: take out a stack straight into the inventory.
 - Shift+click on coins in the inventory: move them into the wallet.
 - The amount is saved between sessions and kept after death.
@@ -20,7 +20,7 @@ The coin item `coinpurse:coin` and a wallet slot in the player inventory.
 - Limits: at most 10 trade points per player, and 10 minutes between creating two of them
   (see `TradeConfig.java` to change the numbers).
 - Right click your own trader: seller menu. Drag goods from the hotbar into the cells on the left
-  (7 cells), click a row, type the price per item (0 is allowed) and press "OK". Goods without a price are not for sale.
+  (7 cells), click a row, type the price per item (0 is allowed) and press "OK" (whole numbers only). Goods without a price are not for sale.
   Coins earned stay in the trader; the "Collect" button moves them to your wallet.
   The "Remove" button returns the goods and coins to you and removes the trader.
 - Right click someone else's trader (even if you are a seller yourself): buyer menu. Pick a good on the left and press

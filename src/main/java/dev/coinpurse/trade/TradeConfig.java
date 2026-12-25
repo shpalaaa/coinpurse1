@@ -19,6 +19,7 @@ public final class TradeConfig {
 	public static final int ACTION_SET_PRICE = 1;
 	public static final int ACTION_COLLECT = 2;
 	public static final int ACTION_REMOVE = 3;
+	public static final int ACTION_SET_THEME = 4;
 
 	private TradeConfig() {
 	}

@@ -30,6 +30,11 @@ public abstract class TradePointScreenBase<T extends TradePointBaseHandler> exte
 		// Title and labels are drawn in drawBackground.
 	}
 
+	/** Menu theme chosen by the owner of the trade point. */
+	protected int theme() {
+		return this.handler.getTheme();
+	}
+
 	/** Height of the left goods column. The buyer menu adds a coins section under the list. */
 	protected int listPanelHeight() {
 		return TradeLayout.LIST_PANEL_H;
@@ -42,7 +47,7 @@ public abstract class TradePointScreenBase<T extends TradePointBaseHandler> exte
 			this.textRenderer, this.title, this.x + this.backgroundWidth / 2, this.y + 4, TradeUi.GOLD
 		);
 		// Left column with the goods.
-		TradeUi.box(context, this.x + TradeLayout.LIST_X, this.y + TradeLayout.LIST_PANEL_Y, TradeLayout.LIST_W, listPanelHeight());
+		TradeUi.box(context, theme(), this.x + TradeLayout.LIST_X, this.y + TradeLayout.LIST_PANEL_Y, TradeLayout.LIST_W, listPanelHeight());
 		drawContent(context, mouseX, mouseY);
 	}
 
@@ -65,9 +70,9 @@ public abstract class TradePointScreenBase<T extends TradePointBaseHandler> exte
 		int left = this.x + TradeLayout.ROWS_X;
 		int top = this.y + TradeLayout.rowY(row);
 		if (isSelected) {
-			context.fill(left, top, left + TradeLayout.ROW_W, top + TradeLayout.ROW_H, TradeUi.ROW_SELECTED);
+			TradeUi.rowSelected(context, theme(), left, top, TradeLayout.ROW_W, TradeLayout.ROW_H);
 		} else if (rowAt(mouseX, mouseY) == row) {
-			context.fill(left, top, left + TradeLayout.ROW_W, top + TradeLayout.ROW_H, TradeUi.ROW_HOVER);
+			TradeUi.rowHover(context, theme(), left, top, TradeLayout.ROW_W, TradeLayout.ROW_H);
 		}
 	}
 
@@ -101,7 +106,7 @@ public abstract class TradePointScreenBase<T extends TradePointBaseHandler> exte
 	protected void drawBigItem(DrawContext context, ItemStack stack) {
 		int boxX = this.x + TradeLayout.PICTURE_X;
 		int boxY = this.y + TradeLayout.PICTURE_Y;
-		TradeUi.box(context, boxX, boxY, TradeLayout.PICTURE_SIZE, TradeLayout.PICTURE_SIZE);
+		TradeUi.box(context, theme(), boxX, boxY, TradeLayout.PICTURE_SIZE, TradeLayout.PICTURE_SIZE);
 		if (stack.isEmpty()) {
 			return;
 		}

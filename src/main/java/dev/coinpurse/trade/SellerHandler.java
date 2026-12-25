@@ -63,6 +63,11 @@ public class SellerHandler extends TradePointBaseHandler {
 			case TradeConfig.ACTION_SET_PRICE -> setPrice(player, index, value);
 			case TradeConfig.ACTION_COLLECT -> collect(player);
 			case TradeConfig.ACTION_REMOVE -> removeShop(player);
+			case TradeConfig.ACTION_SET_THEME -> {
+				if (value >= 0 && value < TradeThemes.count()) {
+					entity.setTheme(value);
+				}
+			}
 			default -> {
 			}
 		}

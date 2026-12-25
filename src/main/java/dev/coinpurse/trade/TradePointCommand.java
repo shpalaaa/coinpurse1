@@ -10,7 +10,7 @@ import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Direction;
 
 /** /tradepoint <name>: places a trade point where the player stands (or 2 blocks ahead if that spot is blocked). */
 public final class TradePointCommand {
@@ -62,13 +62,20 @@ public final class TradePointCommand {
 			return 0;
 		}
 
-		// The trader faces the player who places it.
-		float yaw = player.getYaw() + 180.0F;
+		// The trader faces the player along one of the four sides of the world: the side opposite to the
+		// one the player is looking at (look north, even slightly off, and the trader faces exactly south).
+		Direction playerFacing = player.getHorizontalFacing();
+		float yaw = playerFacing.getOpposite().asRotation();
 		point.refreshPositionAndAngles(player.getX(), player.getY(), player.getZ(), yaw, 0.0F);
 		if (!world.isSpaceEmpty(point)) {
 			// Not enough room at the player's position: try 2 blocks ahead (horizontally).
-			Vec3d ahead = Vec3d.fromPolar(0.0F, player.getYaw()).multiply(2.0);
-			point.refreshPositionAndAngles(player.getX() + ahead.x, player.getY(), player.getZ() + ahead.z, yaw, 0.0F);
+			point.refreshPositionAndAngles(
+				player.getX() + playerFacing.getOffsetX() * 2.0,
+				player.getY(),
+				player.getZ() + playerFacing.getOffsetZ() * 2.0,
+				yaw,
+				0.0F
+			);
 			if (!world.isSpaceEmpty(point)) {
 				source.sendError(Text.translatable("message.coinpurse.tp.no_space"));
 				return 0;

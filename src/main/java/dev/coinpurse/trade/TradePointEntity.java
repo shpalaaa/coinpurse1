@@ -5,6 +5,9 @@ import java.util.Arrays;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.control.BodyControl;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.passive.WanderingTraderEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -18,13 +21,17 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.collection.DefaultedList;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 /**
- * A trade point: a motionless, invulnerable trader that sells goods of its owner.
- * It looks like the wandering trader (the vanilla renderer is reused for now).
+ * A trade point: a goblin trader that stands still, is invulnerable and sells goods of its owner.
+ * It does not walk anywhere, but it turns its head: it looks at players nearby and glances around.
  */
 public class TradePointEntity extends WanderingTraderEntity {
+	/** How far (degrees) the head may turn away from the body. */
+	private static final float HEAD_TURN_LIMIT = 70.0F;
+
 	private UUID ownerId;
 	private String ownerName = "";
 	private final SimpleInventory stock = new SimpleInventory(TradeConfig.GOODS);
@@ -32,14 +39,46 @@ public class TradePointEntity extends WanderingTraderEntity {
 	private final int[] prices = new int[TradeConfig.GOODS];
 	/** Coins earned from sales and not yet collected by the owner. */
 	private int earnings;
+	/** Menu theme chosen by the owner (index into TradeThemes). */
+	private int theme;
 
 	public TradePointEntity(EntityType<? extends WanderingTraderEntity> type, World world) {
 		super(type, world);
 		Arrays.fill(prices, -1);
 		this.stock.addListener(sender -> this.clearPricesOfEmptyGoods());
-		this.setAiDisabled(true);
 		this.setInvulnerable(true);
 		this.setPersistent();
+	}
+
+	/** Only looking goals: no walking, no fleeing, no trading with villagers. */
+	@Override
+	protected void initGoals() {
+		this.goalSelector.add(1, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+		this.goalSelector.add(2, new LookAroundGoal(this));
+	}
+
+	/** The body never turns by itself: it keeps facing the side of the world it was placed in. */
+	@Override
+	protected BodyControl createBodyControl() {
+		return new BodyControl(this) {
+			@Override
+			public void tick() {
+				TradePointEntity.this.bodyYaw = TradePointEntity.this.getYaw();
+			}
+		};
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (!this.getWorld().isClient) {
+			// Keep the head within a natural range around the body.
+			float diff = MathHelper.wrapDegrees(this.headYaw - this.bodyYaw);
+			float limited = MathHelper.clamp(diff, -HEAD_TURN_LIMIT, HEAD_TURN_LIMIT);
+			if (limited != diff) {
+				this.setHeadYaw(this.bodyYaw + limited);
+			}
+		}
 	}
 
 	private void clearPricesOfEmptyGoods() {
@@ -73,6 +112,14 @@ public class TradePointEntity extends WanderingTraderEntity {
 
 	public void setPrice(int index, int price) {
 		prices[index] = price;
+	}
+
+	public int getTheme() {
+		return theme;
+	}
+
+	public void setTheme(int theme) {
+		this.theme = Math.max(0, Math.min(TradeThemes.count() - 1, theme));
 	}
 
 	public int getEarnings() {
@@ -135,6 +182,7 @@ public class TradePointEntity extends WanderingTraderEntity {
 		}
 		nbt.putString("TpOwnerName", ownerName);
 		nbt.putInt("TpEarnings", earnings);
+		nbt.putInt("TpTheme", theme);
 		nbt.putIntArray("TpPrices", prices);
 
 		DefaultedList<ItemStack> list = DefaultedList.ofSize(TradeConfig.GOODS, ItemStack.EMPTY);
@@ -149,6 +197,9 @@ public class TradePointEntity extends WanderingTraderEntity {
 	@Override
 	public void readCustomDataFromNbt(NbtCompound nbt) {
 		super.readCustomDataFromNbt(nbt);
+		// Older trade points were saved with AI switched off; the head must be able to turn.
+		this.setAiDisabled(false);
+		theme = Math.max(0, Math.min(TradeThemes.count() - 1, nbt.getInt("TpTheme")));
 		if (nbt.containsUuid("TpOwner")) {
 			ownerId = nbt.getUuid("TpOwner");
 		}

@@ -18,7 +18,8 @@ import net.minecraft.text.Text;
  * because the vanilla property packet carries only 16 bits per value).
  */
 public abstract class TradePointBaseHandler extends ScreenHandler {
-	private static final int DATA_SIZE = TradeConfig.GOODS * 2 + 2;
+	private static final int DATA_SIZE = TradeConfig.GOODS * 2 + 3;
+	private static final int THEME_INDEX = TradeConfig.GOODS * 2 + 2;
 
 	/** The trader; null on the client side. */
 	protected final TradePointEntity entity;
@@ -40,6 +41,9 @@ public abstract class TradePointBaseHandler extends ScreenHandler {
 				if (index < TradeConfig.GOODS * 2) {
 					int packed = entity.getPrice(index / 2) + 1;
 					return (index % 2 == 0) ? (packed & 0xFFFF) : (packed >>> 16);
+				}
+				if (index == THEME_INDEX) {
+					return entity.getTheme();
 				}
 				int earned = entity.getEarnings();
 				return index == TradeConfig.GOODS * 2 ? (earned & 0xFFFF) : (earned >>> 16);
@@ -85,6 +89,11 @@ public abstract class TradePointBaseHandler extends ScreenHandler {
 		int low = data.get(TradeConfig.GOODS * 2) & 0xFFFF;
 		int high = data.get(TradeConfig.GOODS * 2 + 1) & 0xFFFF;
 		return (high << 16) | low;
+	}
+
+	/** Index of the menu theme chosen by the owner (see TradeThemes). */
+	public int getTheme() {
+		return data.get(THEME_INDEX);
 	}
 
 	@Override

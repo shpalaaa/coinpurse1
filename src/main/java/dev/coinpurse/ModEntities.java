@@ -14,7 +14,7 @@ public final class ModEntities {
 		Registries.ENTITY_TYPE,
 		Identifier.of(CoinPurse.MOD_ID, "trade_point"),
 		EntityType.Builder.create(TradePointEntity::new, SpawnGroup.MISC)
-			.dimensions(0.6F, 1.95F)
+			.dimensions(0.6F, 1.5F)
 			.build("trade_point")
 	);
 

@@ -26,6 +26,12 @@ The coin item `coinpurse:coin` and a wallet slot in the player inventory.
 - Right click someone else's trader (even if you are a seller yourself): buyer menu. Pick a good on the left and press
   buy 1 / 16 / 32 / 64. Coins are taken from the wallet slot, the goods go to the inventory.
 - Everything in the menus is in Ukrainian.
+- The owner picks a menu design with the "Design" button (wood / stone / forest). Customers see the same design.
+  The designs are plain PNG sprites in `assets/coinpurse/textures/gui/sprites/trade/<theme>/`, so they can be repainted.
+- The trader is a goblin (1.5 blocks tall). It stands still, keeps facing one side of the world and turns its head
+  towards nearby players. Model: `GoblinTraderModel.java`, texture: `assets/coinpurse/textures/entity/goblin_trader.png`.
+- `/tradepoint` places the trader facing the side of the world opposite to where you look
+  (look north, even a bit off, and the trader faces exactly south).
 
 ## How to get the .jar
 **Option 1 (Windows):** install JDK 21 or newer (https://adoptium.net/) and run `build.bat`.

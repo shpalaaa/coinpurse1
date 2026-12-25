@@ -19,17 +19,18 @@ import net.minecraft.text.Text;
  * Right: separate boxes with the picture, the price and the buy buttons (1 / 16 / 32 / 64).
  */
 public class BuyerScreen extends TradePointScreenBase<BuyerHandler> {
-	private static final int BUTTON_W = 64;
-	private static final int BUTTON_H = 20;
 	private static final int BUTTON_GAP = 4;
+	private static final int BUTTON_W = (TradeLayout.CONTENT_W - BUTTON_GAP) / 2;
+	private static final int BUTTON_H = 20;
 	private static final int BUTTONS_Y = 148;
 	private static final int PRICE_BOX_Y = 118;
-	private static final int PRICE_BOX_W = BUTTON_W * 2 + BUTTON_GAP;
 
 	private final ButtonWidget[] buyButtons = new ButtonWidget[TradeConfig.BUY_AMOUNTS.length];
 
 	public BuyerScreen(BuyerHandler handler, PlayerInventory inventory, Text title) {
 		super(handler, inventory, title);
+		// The buyer menu is shorter than the seller menu (no hotbar), so it is centered on its own height.
+		this.backgroundHeight = 200;
 	}
 
 	@Override
@@ -40,7 +41,7 @@ public class BuyerScreen extends TradePointScreenBase<BuyerHandler> {
 	@Override
 	protected void init() {
 		super.init();
-		int left = this.x + TradeLayout.RIGHT_CENTER - PRICE_BOX_W / 2;
+		int left = this.x + TradeLayout.CONTENT_X;
 		for (int i = 0; i < TradeConfig.BUY_AMOUNTS.length; i++) {
 			int amount = TradeConfig.BUY_AMOUNTS[i];
 			int buttonX = left + (i % 2) * (BUTTON_W + BUTTON_GAP);
@@ -108,7 +109,7 @@ public class BuyerScreen extends TradePointScreenBase<BuyerHandler> {
 			int cell = cells.get(row);
 			ItemStack stack = this.handler.getStock().getStack(cell);
 			drawRowBackground(context, row, cell == this.selected, mouseX, mouseY);
-			TradeUi.slotFrame(context, this.x + TradeLayout.SLOT_X, this.y + TradeLayout.slotY(row));
+			TradeUi.slotFrame(context, theme(), this.x + TradeLayout.SLOT_X, this.y + TradeLayout.slotY(row));
 			context.drawItem(stack, this.x + TradeLayout.SLOT_X, this.y + TradeLayout.slotY(row));
 			drawRowText(context, row, stack, this.handler.getPrice(cell));
 		}
@@ -124,7 +125,7 @@ public class BuyerScreen extends TradePointScreenBase<BuyerHandler> {
 
 		// The customer's coins: a section at the bottom of the left column.
 		int sectionTop = this.y + TradeLayout.LIST_PANEL_Y + TradeLayout.LIST_PANEL_H;
-		TradeUi.divider(context, this.x + TradeLayout.LIST_X + 2, sectionTop, TradeLayout.LIST_W - 4);
+		TradeUi.divider(context, theme(), this.x + TradeLayout.LIST_X + 2, sectionTop, TradeLayout.LIST_W - 4);
 		context.drawText(
 			this.textRenderer,
 			Text.translatable("gui.coinpurse.tp.your_coins", number(CoinWallet.getClient())),
@@ -148,7 +149,7 @@ public class BuyerScreen extends TradePointScreenBase<BuyerHandler> {
 		);
 
 		int price = this.handler.getPrice(this.selected);
-		TradeUi.box(context, centerX - PRICE_BOX_W / 2, this.y + PRICE_BOX_Y, PRICE_BOX_W, 22);
+		TradeUi.box(context, theme(), this.x + TradeLayout.CONTENT_X, this.y + PRICE_BOX_Y, TradeLayout.CONTENT_W, 22);
 		Text priceText = price == 0
 			? Text.translatable("gui.coinpurse.tp.price_free")
 			: Text.translatable("gui.coinpurse.tp.price", number(price));

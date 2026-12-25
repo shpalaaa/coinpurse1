@@ -1,10 +1,10 @@
 {
 	"item.coinpurse.coin": "Монета",
 	"itemGroup.coinpurse.main": "Монети",
-	"entity.coinpurse.trade_point": "Торговий пункт",
+	"entity.coinpurse.trade_point": "Гоблін-торговець",
 	"gui.coinpurse.wallet": "Гаманець",
 	"gui.coinpurse.amount": "Монет: %s",
-	"gui.coinpurse.tp.default_title": "Торговий пункт",
+	"gui.coinpurse.tp.default_title": "Гоблін-торговець",
 	"gui.coinpurse.tp.your_coins": "Ваші монети: %s",
 	"gui.coinpurse.tp.price": "Ціна за 1 шт.: %s",
 	"gui.coinpurse.tp.price_free": "Безкоштовно",
@@ -21,9 +21,8 @@
 	"gui.coinpurse.tp.collect": "Забрати монети",
 	"gui.coinpurse.tp.remove": "Прибрати точку",
 	"gui.coinpurse.tp.remove_confirm": "Точно прибрати?",
-	"gui.coinpurse.tp.seller_hint1": "Перетягніть товар",
-	"gui.coinpurse.tp.seller_hint2": "зі слотів внизу у",
-	"gui.coinpurse.tp.seller_hint3": "клітинки вище.",
+	"gui.coinpurse.tp.seller_hint1": "Перетягніть товар зі слотів",
+	"gui.coinpurse.tp.seller_hint2": "внизу у клітинки вище.",
 	"message.coinpurse.tp.created": "Торгову точку «%s» створено.",
 	"message.coinpurse.tp.usage": "Використання: /tradepoint <назва>",
 	"message.coinpurse.tp.bad_name": "Назва обов'язкова і має бути не довшою за %s символів.",
@@ -38,5 +37,9 @@
 	"message.coinpurse.tp.price_set": "Ціну встановлено: %s.",
 	"message.coinpurse.tp.collected": "Отримано монет: %s.",
 	"message.coinpurse.tp.wallet_full": "У гаманці немає місця.",
-	"message.coinpurse.tp.removed": "Торгову точку прибрано."
+	"message.coinpurse.tp.removed": "Торгову точку прибрано.",
+	"gui.coinpurse.tp.theme": "Дизайн: %s",
+	"gui.coinpurse.tp.theme.wood": "Дерево",
+	"gui.coinpurse.tp.theme.stone": "Камінь",
+	"gui.coinpurse.tp.theme.forest": "Ліс"
 }

@@ -3,4 +3,4 @@
 set -e
 chmod +x ./gradlew
 ./gradlew build
-echo "Done: build/libs/coinpurse-1.0.0.jar"
+echo "Done: build/libs/coinpurse-1.3.0.jar"

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "coinpurse:block/bulletin_board"
+    },
+    "facing=west": {
+      "model": "coinpurse:block/bulletin_board",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "coinpurse:block/bulletin_board",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "coinpurse:block/bulletin_board",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,33 @@
+# Automatic build on GitHub: after uploading the project to a repository,
+# open the Actions tab -> latest run -> Artifacts -> download the jar.
+name: build
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: build (retries on temporary download errors)
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew build && exit 0
+            echo "Build attempt $attempt failed, retrying in 60 seconds..."
+            sleep 60
+          done
+          exit 1
+      - name: capture build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: coinpurse-jar
+          path: build/libs/

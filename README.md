@@ -33,9 +33,21 @@ The coin item `coinpurse:coin` and a wallet slot in the player inventory.
 - `/tradepoint` places the trader facing the side of the world opposite to where you look
   (look north, even a bit off, and the trader faces exactly south).
 
+## Bulletin board
+- Block `coinpurse:bulletin_board` (creative tab "Coins" or `/give @s coinpurse:bulletin_board`). Right click opens it.
+  Every board keeps its own 7 ads. Breaking the board drops all rewards that are held in it.
+- Empty row: click it ("Create a new ad"). Enter a title, the task text and put the reward into the 4 reward slots
+  (anything is allowed, but at least 1 coin must be among the items). The reward is taken from the author at once
+  and kept by the board, so a finished task can always be paid.
+- Filled row: opens the task. Other players can accept it. Only the player who accepted a task can cancel it
+  (the author cannot cancel his own ad). When the task is done, the author presses "Confirm" and the executor gets
+  the reward in his inventory (if he is offline, the reward waits on the board until he claims it).
+- Anti-spam: one player may have at most 3 ads on one board (`BoardConfig.MAX_ADS_PER_PLAYER`).
+  Operators (permission level 2) get a "Delete" button; the reward of a deleted ad goes to the operator.
+
 ## How to get the .jar
 **Option 1 (Windows):** install JDK 21 or newer (https://adoptium.net/) and run `build.bat`.
-The result is `build/libs/coinpurse-1.0.0.jar` (the `-sources` file is not needed).
+The result is `build/libs/coinpurse-1.3.0.jar` (the `-sources` file is not needed).
 
 **Option 2 (no Java needed):** upload the project contents to a new GitHub repository.
 Actions tab -> latest `build` run -> Artifacts -> `coinpurse-jar`.

@@ -16,7 +16,7 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
-echo Done! The mod is in build\libs\ - file coinpurse-1.0.0.jar
+echo Done! The mod is in build\libs\ - file coinpurse-1.3.0.jar
 echo (the file with -sources in its name is not needed).
 start "" build\libs
 pause
